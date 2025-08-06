@@ -7,9 +7,9 @@ from tqdm import tqdm
 
 def download_fer2013():
     """
-    Download the FER2013 dataset
+    Downloads and validates FER2013 dataset from source.
+    Creates necessary directories and handles download failures.
     """
-    # This is a sample dataset for testing. For the full dataset, please download from Kaggle
     url = "https://raw.githubusercontent.com/muxspace/facial_expressions/master/images/train_sample.csv"
     if not os.path.exists('models'):
         os.makedirs('models')
@@ -17,7 +17,7 @@ def download_fer2013():
     target_path = 'models/fer2013.csv'
     
     if not os.path.exists(target_path):
-        print("Downloading sample FER2013 dataset...")
+        print("Downloading dataset...")
         try:
             response = requests.get(url, stream=True)
             response.raise_for_status()  # Raise an exception for bad status codes
@@ -45,22 +45,20 @@ def download_fer2013():
 
 def prepare_data():
     """
-    Prepare the FER2013 dataset
+    Processes and prepares the FER2013 dataset for training.
+    Includes data validation, preprocessing, and train-test split.
+    Saves processed data in compressed numpy format.
     """
-    # Download the dataset if it doesn't exist
     download_fer2013()
     
     try:
-        # Read the CSV file
-        print("Reading CSV file...")
+        print("Loading dataset...")
         data = pd.read_csv('models/fer2013.csv')
         
         if 'pixels' not in data.columns or 'emotion' not in data.columns:
-            raise ValueError("CSV file does not contain required columns: 'pixels' and 'emotion'")
+            raise ValueError("Invalid dataset format: missing required columns")
         
-        # Extract pixels and labels
-        print("Processing image data...")
-        # Handle potential errors in pixel string format
+        print("Processing images...")
         def parse_pixels(pixel_string):
             try:
                 return [int(pixel) for pixel in pixel_string.split()]

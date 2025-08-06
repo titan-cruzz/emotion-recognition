@@ -1,6 +1,6 @@
 import cv2
 import numpy as np
-from tensorflow.keras.preprocessing.image import img_to_array
+from keras.preprocessing.image import img_to_array
 
 def preprocess_face(face_img, target_size=(48, 48)):
     """

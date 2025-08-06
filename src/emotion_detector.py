@@ -1,31 +1,29 @@
 import cv2
 import numpy as np
-from tensorflow.keras.models import load_model
+from keras.models import load_model
 from utils import preprocess_face, draw_emotion
 
 class EmotionDetector:
     def __init__(self):
-        # Initialize the face detector
+        """
+        Initializes emotion detection system with face detection and 
+        emotion classification capabilities.
+        """
         self.face_cascade = cv2.CascadeClassifier(
             cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
         )
-        
-        # Load the pre-trained emotion detection model
-        # Note: You'll need to download or train a model and place it in the models directory
         self.model = load_model('models/emotion_model.h5')
-        
-        # Define emotion labels
         self.emotions = ['Angry', 'Disgust', 'Fear', 'Happy', 'Sad', 'Surprise', 'Neutral']
     
     def detect_emotion(self, frame):
         """
-        Detect faces and emotions in a frame.
+        Processes video frame for face detection and emotion classification.
         
         Args:
-            frame: Input frame from webcam
+            frame: Input video frame
             
         Returns:
-            Processed frame with emotion detection visualization
+            Frame with detected faces and emotion labels
         """
         # Convert to grayscale
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
@@ -57,32 +55,27 @@ class EmotionDetector:
         return frame
 
 def main():
-    # Initialize the detector
+    """
+    Main execution function for real-time emotion detection.
+    Initializes webcam and processes video stream until user exits.
+    """
     detector = EmotionDetector()
-    
-    # Start video capture
     cap = cv2.VideoCapture(0)
     
-    print("Starting emotion detection. Press 'q' to quit.")
+    print("Emotion detection initialized. Press 'q' to exit.")
     
     while True:
-        # Read frame
         ret, frame = cap.read()
         if not ret:
-            print("Error: Couldn't read frame.")
+            print("Error: Failed to capture video frame.")
             break
             
-        # Process frame
-        processed_frame = detector.detect_emotion(frame)
+        frame = detector.detect_emotion(frame)
+        cv2.imshow('Emotion Detection', frame)
         
-        # Display result
-        cv2.imshow('Emotion Detection', processed_frame)
-        
-        # Check for quit command
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
     
-    # Clean up
     cap.release()
     cv2.destroyAllWindows()
 
